@@ -1,161 +1,113 @@
 public class Piece
 {
-     int x1, y1;
-     int x2, y2;
-     int x3, y3;
-     int x4, y4;
-
+     /*
+      * The 4 cells of a piece are numbered 1 to 4 (index 0 is never used),
+      * exactly like the diagrams at the bottom of this file.
+      *
+      * The numbering is what makes moving safe, because a cell must never
+      * move onto a cell of the same piece that has not moved yet:
+      *
+      *   down  : 4, 3, 2, 1   (cell 4 is always at the bottom of any stack)
+      *   left  : 4, 3, 2, 1   (a higher number is never to the right of a lower one)
+      *   right : 1, 2, 3, 4
+      */
      int[] xArr, yArr;
 
      char type;
 
      Piece(){
-         xArr = new int[4];
-         yArr = new int[4];
+         xArr = new int[5];
+         yArr = new int[5];
      }
 
-     public boolean canMoveDown(){return true;}
+     public boolean canMoveDown(){return canMove(0, 1);}
 
-     public boolean canMoveRight(){return true;}
+     public boolean canMoveRight(){return canMove(1, 0);}
 
-     public boolean canMoveLeft(){return true;}
+     public boolean canMoveLeft(){return canMove(-1, 0);}
+
+     // every piece that has no rotation yet just ignores the key
+     public void rotate(){}
+
+     public void revRotate(){}
+
+     private boolean canMove(int dx, int dy){
+
+         int[] newX = new int[5];
+         int[] newY = new int[5];
+
+         for(int i = 1; i <= 4; i++){
+             newX[i] = xArr[i] + dx;
+             newY[i] = yArr[i] + dy;
+         }
+
+         return canOccupy(newX, newY);
+     }
+
+     // true if every new position is on the board and is either empty
+     // or one of the cells this piece is already standing on
+     protected boolean canOccupy(int[] newX, int[] newY){
+
+         for(int i = 1; i <= 4; i++){
+
+             if(newX[i] < 0 || newX[i] >= Game.board[0].length ||
+                newY[i] < 0 || newY[i] >= Game.board.length){
+                 return false;
+             }
+
+             if(Game.board[newY[i]][newX[i]] != Game.def && !isOwnCell(newX[i], newY[i])){
+                 return false;
+             }
+         }
+         return true;
+     }
+
+     private boolean isOwnCell(int x, int y){
+
+         for(int i = 1; i <= 4; i++){
+             if(xArr[i] == x && yArr[i] == y){
+                 return true;
+             }
+         }
+         return false;
+     }
 
      public void movePieceDown(){
 
-         char temp;
-         int xPos, yPos;
-
-         for(int i = 0;i < 4; i++){
-             if(i == 0){
-                 xPos = xArr[4];
-                 yPos = yArr[4];
-             }else if(i == 1){
-                 xPos = xArr[3];
-                 yPos = yArr[3];
-             }else if(i == 2){
-                 xPos = xArr[2];
-                 yPos = yArr[2];
-             }else{
-                 xPos = xArr[1];
-                 yPos = yArr[1];
-             }
-             temp = Game.board[yPos][xPos];
-             Game.board[yPos][xPos] = Game.board[yPos + 1][xPos];
-             Game.board[yPos + 1][xPos] = temp;
+         for(int i = 4; i >= 1; i--){
+             swapTiles(xArr[i], yArr[i], xArr[i], yArr[i] + 1);
          }
-         yArr[1]++; yArr[2]++; yArr[3]++; yArr[4]++;
+         for(int i = 1; i <= 4; i++){
+             yArr[i]++;
+         }
      }
 
      public void movePieceLeft(){
-         char temp;
-         int xPos, yPos;
 
-         for(int i = 0;i < 4; i++){
-             if(i == 0){
-                 xPos = xArr[3];
-                 yPos = yArr[3];
-             }else if(i == 1){
-                 xPos = xArr[2];
-                 yPos = yArr[2];
-             }else if(i == 2){
-                 xPos = xArr[1];
-                 yPos = yArr[1];
-             }else{
-                 xPos = xArr[0];
-                 yPos = yArr[0];
-             }
-             temp = Game.board[yPos][xPos];
-             Game.board[yPos][xPos] = Game.board[yPos][xPos - 1];
-             Game.board[yPos][xPos - 1] = temp;
+         for(int i = 4; i >= 1; i--){
+             swapTiles(xArr[i], yArr[i], xArr[i] - 1, yArr[i]);
          }
-         xArr[4]--; xArr[3]--; xArr[2]--; xArr[1]--;
+         for(int i = 1; i <= 4; i++){
+             xArr[i]--;
+         }
      }
 
      public void movePieceRight(){
-         char temp;
-         int xPos, yPos;
 
-         for(int i = 0;i < 4; i++){
-             if(i == 0){
-                 xPos = xArr[0];
-                 yPos = yArr[0];
-             }else if(i == 1){
-                 xPos = xArr[1];
-                 yPos = yArr[1];
-             }else if(i == 2){
-                 xPos = xArr[2];
-                 yPos = yArr[2];
-             }else{
-                 xPos = xArr[3];
-                 yPos = yArr[3];
-             }
-             temp = Game.board[yPos][xPos];
-             Game.board[yPos][xPos] = Game.board[yPos][xPos + 1];
-             Game.board[yPos][xPos + 1] = temp;
+         for(int i = 1; i <= 4; i++){
+             swapTiles(xArr[i], yArr[i], xArr[i] + 1, yArr[i]);
          }
-
-         xArr[1]++; xArr[2]++; xArr[3]++; xArr[4]++;
+         for(int i = 1; i <= 4; i++){
+             xArr[i]++;
+         }
      }
 
-     public void swapTiles(int t1, int t2){
+     // swaps two squares of the board, a piece cell and the empty square it moves into
+     public void swapTiles(int xA, int yA, int xB, int yB){
 
-         int[] xArr = {x1, x2, x3, x4};
-         int[] yArr = {y1, y2, y3, y4};
-
-         int x1 = xArr[t1], x2 = xArr[t2];
-         int y1 = xArr[t1], y2 = xArr[t2];
-
-
-         /*
-
-         switch(t1){
-             case 1 :    x1 = this.x1;
-                         y1 = this.y1;
-                         break;
-
-             case 2 :    x1 = this.x2;
-                         y1 = this.y2;
-                         break;
-
-             case 3 :    x1 = this.x3;
-                         y1 = this.y3;
-                         break;
-
-             case 4 :    x1 = this.x4;
-                         y1 = this.y4;
-                         break;
-
-             default:    x1 = this.x1;
-                         y1 = this.y1;
-                         break;
-         }
-
-         switch(t2){
-             case 1 :    x2 = this.x1;
-                         y2 = this.y1;
-                         break;
-
-             case 2 :    x2 = this.x2;
-                         y2 = this.y2;
-                         break;
-
-             case 3 :    x2 = this.x3;
-                         y2 = this.y3;
-                         break;
-
-             case 4 :    x2 = this.x4;
-                         y2 = this.y4;
-                         break;
-
-             default:    x2 = this.x1;
-                         y2 = this.y1;
-                         break;
-         }
-         */
-
-         char temp = Game.board[y1][x1];
-         Game.board[y1][x1] = Game.board[y2][x2];
-         Game.board[y2][x2] = temp;
+         char temp = Game.board[yA][xA];
+         Game.board[yA][xA] = Game.board[yB][xB];
+         Game.board[yB][xB] = temp;
 
      }
      /*

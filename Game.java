@@ -63,8 +63,6 @@ public class Game
          char[] piecesArr = {'o','i','s','z','j','l','t'};
          char piece = piecesArr[rand.nextInt(piecesArr.length)];
 
-        piece = 't';
-
         switch(piece){
 
              case 'o' :  falling = new oPiece();
@@ -92,15 +90,11 @@ public class Game
                          break;
          }
 
-         board[falling.y1+1][falling.x1+1] = falling.type;
-         board[falling.y2+1][falling.x2+1] = falling.type;
-         board[falling.y3+1][falling.x3+1] = falling.type;
-         board[falling.y4+1][falling.x4+1] = falling.type;
+         for(int i = 1; i <= 4; i++){
+             board[falling.yArr[i]][falling.xArr[i]] = falling.type;
+         }
 
          printBoard();
-        
-
-         falling.canMoveRight();
 
          try{
              while(falling.canMoveDown()){
@@ -108,7 +102,7 @@ public class Game
                  printBoard();
                  Thread.sleep(speed);
              }
-         } catch (Exception e){
+         } catch (InterruptedException e){
 
          }
 
@@ -159,6 +153,9 @@ public class Game
                          if(falling.canMoveDown()){
                              falling.movePieceDown();
                          }
+                     }
+                     else if (keyCode == KeyEvent.VK_UP) {
+                         falling.rotate();
                      }
 
                  }
