@@ -23,12 +23,19 @@ public class Game
 
          for(int i = 0; i < board.length; i++){
 
+             frame.append("| ");
+
              for(char elem : board[i]){
                  frame.append(elem + " ");
              }
 
-             frame.append("\n");
+             frame.append("|\n");
          }
+
+         for(int j = 0; j < board[0].length * 2 + 3; j++){
+             frame.append("-");
+         }
+         frame.append("\n");
 
          System.out.print(frame);
          System.out.flush();
