@@ -7,7 +7,7 @@ public class Game
 
      static char[][] board;
 
-     static final char def = '=';
+     static final char def = ' ';
 
      static int speed = 200;
 
@@ -19,16 +19,19 @@ public class Game
 
      public void printBoard(){
 
-         System.out.println("\u000c\n\n");
+         StringBuilder frame = new StringBuilder("\033[H\033[2J\033[3J");
 
          for(int i = 0; i < board.length; i++){
 
              for(char elem : board[i]){
-                 System.out.print(elem + " ");
+                 frame.append(elem + " ");
              }
 
-             System.out.println();
+             frame.append("\n");
          }
+
+         System.out.print(frame);
+         System.out.flush();
 
      }
 
@@ -94,8 +97,6 @@ public class Game
              board[falling.yArr[i]][falling.xArr[i]] = falling.type;
          }
 
-         printBoard();
-
          try{
              while(falling.canMoveDown()){
                  falling.movePieceDown();
@@ -127,7 +128,6 @@ public class Game
 
      public static void main(String[] args){
          Game obj = new Game();
-         obj.printBoard();
 
 
          JFrame keys = new JFrame();
