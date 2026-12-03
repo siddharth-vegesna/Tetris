@@ -78,7 +78,7 @@ public class Game {
         char[] piecesArr = { 'o', 'i', 's', 'z', 'j', 'l', 't' };
         char piece = piecesArr[rand.nextInt(piecesArr.length)];
 
-        piece = 'i';
+        // piece = 'i';
 
         switch (piece) {
 
