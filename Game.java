@@ -210,7 +210,6 @@ public class Game {
                                 score++;
                             }
                             waited = 0;
-                            printBoard();
                         }
                     } else if (waited >= 400) {
                         // sitting on the floor or the stack: 0.4 s to slide it before it locks
@@ -333,37 +332,20 @@ public class Game {
     }
 
     public static void main(String[] args) {
-        Game obj = new Game();
 
-        JFrame keys = new JFrame();
-        keys.addKeyListener(
+        // Swing has to be built on its own thread (the event dispatch thread)
+        SwingUtilities.invokeLater(new Runnable() {
 
-                new KeyAdapter() {
-
-                    public void keyPressed(KeyEvent e) {
-                        handleKey(e.getKeyCode(), true);
-                    }
-
-                    public void keyReleased(KeyEvent e) {
-                        handleKey(e.getKeyCode(), false);
-                    }
-                });
-
-        keys.setVisible(true);
-        keys.setTitle("KeyLogger");
-        keys.setSize(200, 65);
-
-        JPanel p = new JPanel();
-        JLabel l = new JLabel("Select me to type arrows");
-        p.add(l);
-        keys.add(p);
-
-
-        while (!gameOver) {
-            obj.fallingPiece();
-        }
-
-        System.out.println("GAME OVER, score " + score);
+            public void run() {
+                JFrame frame = new JFrame("Tetris");
+                frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                frame.add(new Screens());
+                frame.pack();
+                frame.setResizable(false);
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            }
+        });
 
     }
 }
