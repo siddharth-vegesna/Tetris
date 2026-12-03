@@ -5,6 +5,7 @@ import javax.swing.*;
 public class Game
 {
 
+
      static char[][] board;
 
      static final char def = ' ';
@@ -20,6 +21,11 @@ public class Game
      public void printBoard(){
 
          StringBuilder frame = new StringBuilder("\033[H\033[2J\033[3J");
+
+         for(int j = 0; j < board[0].length * 2 + 3; j++){
+             frame.append("-");
+         }
+         frame.append("\n");
 
          for(int i = 0; i < board.length; i++){
 
@@ -327,4 +333,10 @@ public class Game
          }
          */
 
+//TODO: Clear row when complete.
 
+//TODO: Points.
+
+//TODO: Game over.
+
+//GUI Pass 2.
