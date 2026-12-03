@@ -33,6 +33,15 @@ public class Game {
     // keys that are being held right now (so holding UP does not spin forever)
     static HashSet<Integer> held = new HashSet<Integer>();
 
+    // holding left or right: which way (-1 left, 1 right, 0 none), when it was
+    // pressed and when the piece last moved sideways
+    static int sideDir = 0;
+    static long sideSince = 0;
+    static long sideLast = 0;
+
+    // ms between one tile disappearing and the next when a row is cleared
+    static int clearDelay = 40;
+
 
     Game() {
         initBoard();
@@ -44,6 +53,7 @@ public class Game {
         lockNow = false;
         gameOver = false;
         falling = null;
+        sideDir = 0;
         next = new Piece[3];
         held.clear();
         level(currentLevel);
@@ -197,6 +207,17 @@ public class Game {
                         break;
                     }
 
+                    // left or right held: after 150 ms it starts sliding the piece
+                    // every 40 ms (the OS key repeat is too slow for this)
+                    if (sideDir != 0 && now - sideSince >= 150 && now - sideLast >= 40) {
+                        if (sideDir < 0 && falling.canMoveLeft()) {
+                            falling.movePieceLeft();
+                        } else if (sideDir > 0 && falling.canMoveRight()) {
+                            falling.movePieceRight();
+                        }
+                        sideLast = now;
+                    }
+
                     // holding down makes it fall every 40 ms (unless the level is faster)
                     int delay = speed;
                     if (softDrop && delay > 40) {
@@ -221,11 +242,14 @@ public class Game {
         }
 
         synchronized (Game.class) {
-
             // the piece is done, keys must not move it any more
             falling = null;
+        }
 
-            int cleared = clearLines();
+        // not inside the lock: the rows disappear slowly and the screen keeps drawing
+        int cleared = clearLines();
+
+        synchronized (Game.class) {
 
             int[] points = { 0, 100, 300, 500, 800 };
             score += points[cleared] * currentLevel;
@@ -236,36 +260,71 @@ public class Game {
         }
     }
 
-    // removes every full row, drops everything above it, returns how many it removed
+    // clears every full row, returns how many it cleared (0 to 4).
+    // It looks at the WHOLE board, because one piece can fill several rows at once.
+    // The tiles disappear one column at a time from left to right, then
+    // everything above drops down.
     public int clearLines() {
 
+        boolean[] full = new boolean[board.length];
         int cleared = 0;
-        int y = board.length - 1;
 
-        while (y >= 0) {
+        synchronized (Game.class) {
+            for (int y = 0; y < board.length; y++) {
 
-            boolean full = true;
-            for (int x = 0; x < board[y].length; x++) {
-                if (board[y][x] == def) {
-                    full = false;
+                full[y] = true;
+                for (int x = 0; x < board[y].length; x++) {
+                    if (board[y][x] == def) {
+                        full[y] = false;
+                    }
+                }
+
+                if (full[y]) {
+                    cleared++;
+                }
+            }
+        }
+
+        if (cleared == 0) {
+            return 0;
+        }
+
+        // one column at a time, left to right, in every full row together
+        try {
+            for (int x = 0; x < board[0].length; x++) {
+
+                synchronized (Game.class) {
+                    for (int y = 0; y < board.length; y++) {
+                        if (full[y]) {
+                            board[y][x] = def;
+                        }
+                    }
+                }
+
+                Thread.sleep(clearDelay);
+            }
+        } catch (InterruptedException e) {
+        }
+
+        synchronized (Game.class) {
+
+            // go up from the bottom, keep the rows that were not full, packed at the bottom
+            int write = board.length - 1;
+
+            for (int read = board.length - 1; read >= 0; read--) {
+                if (!full[read]) {
+                    for (int x = 0; x < board[read].length; x++) {
+                        board[write][x] = board[read][x];
+                    }
+                    write--;
                 }
             }
 
-            if (full) {
-                // copy every row above it down by one
-                for (int r = y; r > 0; r--) {
-                    for (int x = 0; x < board[r].length; x++) {
-                        board[r][x] = board[r - 1][x];
-                    }
+            // what is left at the top is empty
+            for (int y = write; y >= 0; y--) {
+                for (int x = 0; x < board[y].length; x++) {
+                    board[y][x] = def;
                 }
-                // and the top row is empty now
-                for (int x = 0; x < board[0].length; x++) {
-                    board[0][x] = def;
-                }
-                cleared++;
-                // do not move y, the row that dropped into this spot might be full too
-            } else {
-                y--;
             }
         }
 
@@ -303,16 +362,33 @@ public class Game {
                 softDrop = pressed;
             }
 
+            // left / right: remember which one is held, the drop loop repeats it fast
+            if (keyCode == KeyEvent.VK_LEFT || keyCode == KeyEvent.VK_RIGHT) {
+
+                int old = sideDir;
+
+                if (pressed && !repeat) {
+                    sideDir = (keyCode == KeyEvent.VK_LEFT) ? -1 : 1;
+                } else if (!pressed) {
+                    sideDir = held.contains(KeyEvent.VK_LEFT) ? -1 : (held.contains(KeyEvent.VK_RIGHT) ? 1 : 0);
+                }
+
+                if (sideDir != old) {
+                    sideSince = System.currentTimeMillis();
+                    sideLast = sideSince;
+                }
+            }
+
             // nothing to move between pieces or after game over
             if (falling == null || gameOver || !pressed) {
                 return;
             }
 
-            if (keyCode == KeyEvent.VK_LEFT) {
+            if (keyCode == KeyEvent.VK_LEFT && !repeat) {
                 if (falling.canMoveLeft()) {
                     falling.movePieceLeft();
                 }
-            } else if (keyCode == KeyEvent.VK_RIGHT) {
+            } else if (keyCode == KeyEvent.VK_RIGHT && !repeat) {
                 if (falling.canMoveRight()) {
                     falling.movePieceRight();
                 }
