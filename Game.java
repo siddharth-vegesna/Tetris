@@ -106,7 +106,7 @@ public class Game
                          break;
          }
 
-         for(int i = 1; i <= 4; i++){
+         for(int i = 0; i < 4; i++){
              board[falling.yArr[i]][falling.xArr[i]] = falling.type;
          }
 

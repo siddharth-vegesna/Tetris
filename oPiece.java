@@ -5,8 +5,8 @@ public class oPiece extends Piece
      public oPiece()
      {
 
-         xArr[2] = 4; yArr[2] = 0;    xArr[1] = 5; yArr[1] = 0;
-         xArr[4] = 4; yArr[4] = 1;    xArr[3] = 5; yArr[3] = 1;
+         xArr[1] = 4; yArr[1] = 0;    xArr[0] = 5; yArr[0] = 0;
+         xArr[3] = 4; yArr[3] = 1;    xArr[2] = 5; yArr[2] = 1;
 
          type = '0';
 

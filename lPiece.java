@@ -4,9 +4,9 @@ public class lPiece extends Piece
 
      public lPiece()
      {
-         xArr[1] = 4; yArr[1] = 0;
-         xArr[2] = 4; yArr[2] = 1;
-         xArr[4] = 4; yArr[4] = 2;    xArr[3] = 5; yArr[3] = 2;
+         xArr[0] = 4; yArr[0] = 0;
+         xArr[1] = 4; yArr[1] = 1;
+         xArr[3] = 4; yArr[3] = 2;    xArr[2] = 5; yArr[2] = 2;
 
          type = 'L';
 

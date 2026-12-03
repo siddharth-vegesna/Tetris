@@ -5,8 +5,8 @@ public class Piece {
     char type;
 
     Piece() {
-        xArr = new int[5];
-        yArr = new int[5];
+        xArr = new int[4];
+        yArr = new int[4];
     }
 
     public boolean canMoveDown() {
@@ -29,10 +29,10 @@ public class Piece {
 
     private boolean canMove(int dx, int dy) {
 
-        int[] newX = new int[5];
-        int[] newY = new int[5];
+        int[] newX = new int[4];
+        int[] newY = new int[4];
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             newX[i] = xArr[i] + dx;
             newY[i] = yArr[i] + dy;
         }
@@ -42,7 +42,7 @@ public class Piece {
 
     protected boolean canOccupy(int[] newX, int[] newY) {
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
 
             if (newX[i] < 0 || newX[i] >= Game.board[0].length ||
                     newY[i] < 0 || newY[i] >= Game.board.length) {
@@ -58,7 +58,7 @@ public class Piece {
 
     private boolean isOwnCell(int x, int y) {
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (xArr[i] == x && yArr[i] == y) {
                 return true;
             }
@@ -68,30 +68,30 @@ public class Piece {
 
     public void movePieceDown() {
 
-        for (int i = 4; i >= 1; i--) {
+        for (int i = 3; i >= 0; i--) {
             swapTiles(xArr[i], yArr[i], xArr[i], yArr[i] + 1);
         }
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             yArr[i]++;
         }
     }
 
     public void movePieceLeft() {
 
-        for (int i = 4; i >= 1; i--) {
+        for (int i = 3; i >= 0; i--) {
             swapTiles(xArr[i], yArr[i], xArr[i] - 1, yArr[i]);
         }
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             xArr[i]--;
         }
     }
 
     public void movePieceRight() {
 
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             swapTiles(xArr[i], yArr[i], xArr[i] + 1, yArr[i]);
         }
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 0; i < 4; i++) {
             xArr[i]++;
         }
     }
@@ -110,42 +110,42 @@ public class Piece {
      *
      * 0 piece as :-
      *
-     * 2 1
-     * 4 3
+     * 1 0
+     * 3 2
      *
      * S piece:-
      *
-     * 2 1
-     * 4 3
+     *   1 0
+     * 3 2
      *
      * Z piece:-
      *
-     * 4 2
      * 3 1
+     *   2 0
      *
      * I piece :-
      *
+     * 0
      * 1
      * 2
      * 3
-     * 4
      *
      * L piece :-
      *
+     * 0
      * 1
-     * 2
-     * 4 3
+     * 3 2
      *
      * J piece :-
      *
-     * 1
-     * 2
-     * 4 3
+     *   0
+     *   1
+     * 3 2
      *
      * T piece :-
      *
-     * 3 2 1
-     * 4
+     * 2 1 0
+     *   3
      *
      */
 
