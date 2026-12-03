@@ -1,19 +1,54 @@
 public class zPiece extends Piece
 {
+    int state = 0;
 
-     public zPiece()
-     {
+    public zPiece()
+    {
+        place(5, 1, 0);
+        type = 'Z';
+    }
 
-         xArr[3] = 4; yArr[3] = 0;    xArr[1] = 5; yArr[1] = 0;
-                            xArr[2] = 5; yArr[2] = 1;    xArr[0] = 6;
-yArr[0] = 1;
+    private int[][] cells(int px, int py, int s){
+        if(s == 0) return new int[][]{{px+1,py}, {px,py-1}, {px,py},   {px-1,py-1}};
+        return            new int[][]{{px,py-1}, {px,py},   {px-1,py}, {px-1,py+1}};
+    }
 
-         type = 'Z';
+    private void place(int px, int py, int s){
+        int[][] c = cells(px, py, s);
+        for(int i = 0; i < 4; i++){ xArr[i] = c[i][0]; yArr[i] = c[i][1]; }
+        state = s;
+    }
 
-         // cell 2 is the middle one. Z only has 2 ways to face (flat and upright)
-         offX = new int[][] { { 1, 0, 0, -1 }, { 1, 1, 0, 0 } };
-         offY = new int[][] { { 0, -1, 0, -1 }, { -1, 0, 0, 1 } };
+    private boolean mine(int x, int y){
+        for(int i = 0; i < 4; i++) if(xArr[i] == x && yArr[i] == y) return true;
+        return false;
+    }
 
-     }
+    private boolean free(int x, int y){
+        return x >= 0 && x <= 9 && y >= 0 && y <= 23
+            && (Game.board[y][x] == Game.def || mine(x, y));
+    }
 
+    private boolean canShift(int dx, int dy){
+        for(int i = 0; i < 4; i++) if(!free(xArr[i] + dx, yArr[i] + dy)) return false;
+        return true;
+    }
+
+    @Override public boolean canMoveDown()  { return canShift(0, 1);  }
+    @Override public boolean canMoveRight() { return canShift(1, 0);  }
+    @Override public boolean canMoveLeft()  { return canShift(-1, 0); }
+
+    public void rotate(){
+        int p  = (state == 0) ? 2 : 1;
+        int px = xArr[p], py = yArr[p], ns = 1 - state;
+
+        for(int[] c : cells(px, py, ns))
+            if(!free(c[0], c[1])) return;
+
+        for(int i = 0; i < 4; i++) Game.board[yArr[i]][xArr[i]] = Game.def;
+        place(px, py, ns);
+        for(int i = 0; i < 4; i++) Game.board[yArr[i]][xArr[i]] = type;
+    }
+
+    public void revRotate(){ rotate(); }
 }
