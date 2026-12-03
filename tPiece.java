@@ -11,13 +11,9 @@ yArr[0] = 0;
 
          type = 'T';
 
-     }
-
-     public void rotate(){
-
-     }
-
-     public void revRotate(){
+         // cell 1 is the middle one, it stays put when the T turns
+         offX = new int[][] { { 1, 0, -1, 0 }, { 0, 0, -1, 0 }, { 0, 1, 0, -1 }, { 0, 1, 0, 0 } };
+         offY = new int[][] { { 0, 0, 0, 1 }, { -1, 0, 0, 1 }, { -1, 0, 0, 0 }, { -1, 0, 0, 1 } };
 
      }
 

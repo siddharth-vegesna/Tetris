@@ -173,6 +173,8 @@ public class Game {
                             }
                         } else if (keyCode == KeyEvent.VK_UP) {
                             falling.rotate();
+                        } else if (keyCode == KeyEvent.VK_Z) {
+                            falling.revRotate();
                         }
 
                     }

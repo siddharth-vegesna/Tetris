@@ -14,12 +14,16 @@ public class sPiece extends Piece {
         // alternate state :-
 
         /*
-         * 1
-         * 4 2
-         * 3
+         * 0
+         * 2 1
+         *   3
          */
 
         type = 'S';
+
+        // cell 2 is the middle one. S only has 2 ways to face (flat and upright)
+        offX = new int[][] { { 1, 0, 0, -1 }, { 0, 1, 0, 1 } };
+        offY = new int[][] { { -1, -1, 0, 0 }, { -1, 0, 0, 1 } };
 
     }
 
@@ -30,7 +34,4 @@ public class sPiece extends Piece {
      * swapTiles(x2,y2, x2,y2+1);
      * }
      */
-    public void revRotate() {
-
-    }
 }

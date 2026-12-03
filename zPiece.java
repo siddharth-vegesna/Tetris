@@ -10,13 +10,9 @@ yArr[0] = 1;
 
          type = 'Z';
 
-     }
-
-     public void rotate(){
-
-     }
-
-     public void revRotate(){
+         // cell 2 is the middle one. Z only has 2 ways to face (flat and upright)
+         offX = new int[][] { { 1, 0, 0, -1 }, { 1, 1, 0, 0 } };
+         offY = new int[][] { { 0, -1, 0, -1 }, { -1, 0, 0, 1 } };
 
      }
 

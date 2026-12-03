@@ -12,6 +12,7 @@ public class oPiece extends Piece
 
      }
 
+     // a square looks the same however you turn it, so turning does nothing
      public void rotate(){
 
      }

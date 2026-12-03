@@ -10,13 +10,9 @@ public class lPiece extends Piece
 
          type = 'L';
 
-     }
-
-     public void rotate(){
-
-     }
-
-     public void revRotate(){
+         // cell 1 is the middle one, it stays put when the L turns
+         offX = new int[][] { { 0, 0, 1, 0 }, { 1, 0, -1, -1 }, { 0, -1, 0, 0 }, { 1, 1, 0, -1 } };
+         offY = new int[][] { { -1, 0, 1, 1 }, { 0, 0, 0, 1 }, { -1, -1, 0, 1 }, { -1, 0, 0, 0 } };
 
      }
 

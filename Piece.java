@@ -4,6 +4,13 @@ public class Piece {
 
     char type;
 
+    // which way the piece is facing right now (0 = the way it spawns)
+    int state;
+
+    // for every way it can face: where each of the 4 cells sits compared to the
+    // middle cell (the middle cell never moves when the piece turns)
+    int[][] offX, offY;
+
     Piece() {
         xArr = new int[4];
         yArr = new int[4];
@@ -22,9 +29,71 @@ public class Piece {
     }
 
     public void rotate() {
+
+        // next way of facing, goes back to 0 after the last one
+        int newState = (state + 1) % offX.length;
+
+        // find the middle cell using cell 0, then put every cell where the
+        // table says it goes
+        int midX = xArr[0] - offX[state][0];
+        int midY = yArr[0] - offY[state][0];
+
+        int[] newX = new int[4];
+        int[] newY = new int[4];
+
+        for (int i = 0; i < 4; i++) {
+            newX[i] = midX + offX[newState][i];
+            newY[i] = midY + offY[newState][i];
+        }
+
+        // wall or block in the way, so don't turn
+        if (!canOccupy(newX, newY)) {
+            return;
+        }
+
+        // new squares can overlap the old ones so wipe the old ones first
+        for (int i = 0; i < 4; i++) {
+            Game.board[yArr[i]][xArr[i]] = Game.def;
+        }
+        for (int i = 0; i < 4; i++) {
+            xArr[i] = newX[i];
+            yArr[i] = newY[i];
+            Game.board[yArr[i]][xArr[i]] = type;
+        }
+
+        state = newState;
     }
 
+    // same as rotate() but goes to the facing before this one
     public void revRotate() {
+
+        int newState = (state + offX.length - 1) % offX.length;
+
+        int midX = xArr[0] - offX[state][0];
+        int midY = yArr[0] - offY[state][0];
+
+        int[] newX = new int[4];
+        int[] newY = new int[4];
+
+        for (int i = 0; i < 4; i++) {
+            newX[i] = midX + offX[newState][i];
+            newY[i] = midY + offY[newState][i];
+        }
+
+        if (!canOccupy(newX, newY)) {
+            return;
+        }
+
+        for (int i = 0; i < 4; i++) {
+            Game.board[yArr[i]][xArr[i]] = Game.def;
+        }
+        for (int i = 0; i < 4; i++) {
+            xArr[i] = newX[i];
+            yArr[i] = newY[i];
+            Game.board[yArr[i]][xArr[i]] = type;
+        }
+
+        state = newState;
     }
 
     private boolean canMove(int dx, int dy) {
